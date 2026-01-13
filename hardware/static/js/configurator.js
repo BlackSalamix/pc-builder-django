@@ -43,15 +43,18 @@ function nextStep(currentSectionId, nextSectionId, nextLoaderFunc) {
     const nextSec = document.getElementById(nextSectionId);
     nextSec.style.display = "block";
     if (nextLoaderFunc) nextLoaderFunc();
+    console.log(`Przewijam do: ${nextSectionId} za 300ms...`);
     setTimeout(() => {
-        const elementPosition = nextSec.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset;
-        const headerOffset = 80; 
+        const rect = nextSec.getBoundingClientRect();
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const targetPosition = rect.top + scrollTop;
+        const headerOffset = 100; 
+        console.log(`Pozycja elementu: ${targetPosition}, Offset: ${headerOffset}`);
         window.scrollTo({
-            top: offsetPosition - headerOffset,
+            top: targetPosition - headerOffset,
             behavior: "smooth"
         });
-    }, 100);
+    }, 300);
 }
 function getImg(url) {
     return url ? url : "https://via.placeholder.com/200x150?text=Brak+Zdjecia";
