@@ -44,7 +44,13 @@ function nextStep(currentSectionId, nextSectionId, nextLoaderFunc) {
     nextSec.style.display = "block";
     if (nextLoaderFunc) nextLoaderFunc();
     setTimeout(() => {
-        nextSec.scrollIntoView({ behavior: "smooth", block: "start" });
+        const elementPosition = nextSec.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.pageYOffset;
+        const headerOffset = 80; 
+        window.scrollTo({
+            top: offsetPosition - headerOffset,
+            behavior: "smooth"
+        });
     }, 100);
 }
 function getImg(url) {
