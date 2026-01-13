@@ -1,84 +1,58 @@
-/* --- GŁÓWNE --- */
 body {
     background-color: #0d0d0d !important;
     color: #e0e0e0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     overflow-x: hidden;
 }
-
-/* =========================================
-   NAPRAWA UKŁADU KART (TO LIKWIDUJE LUKI)
-   ========================================= */
-
-/* Domyślna karta (np. Główne sekcje CPU, GPU) ma dopasować się do zawartości */
 .card {
     background-color: #1a1a1a;
     border: 1px solid #444;
     transition: transform 0.2s, box-shadow 0.2s;
-    height: auto !important; /* WAŻNE: To naprawia "rozpierdoloną" kolumnę */
+    height: auto !important;
 }
-
-/* TYLKO karty produktów (w siatce) mają być równe na wysokość */
 .col-md-3 .card {
-    height: 100% !important; /* Żeby guziki były równo na dole */
+    height: 100% !important;
     display: flex;
     flex-direction: column;
 }
-
 .col-md-3 .card:hover {
     transform: translateY(-5px);
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
     border-color: #0d6efd;
 }
-
-/* Rozciąganie wnętrza karty produktu */
 .col-md-3 .card-body {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
     padding: 1rem;
 }
-
-/* Obrazki produktów */
 .card-img-top {
     height: 180px;
     width: 100%;
-    object-fit: contain; /* Skalowanie bez obcinania */
+    object-fit: contain;
     padding: 15px;
     background-color: #fff;
     border-radius: 4px 4px 0 0;
 }
-
-/* Ceny */
 .price-tag {
     font-size: 1.3rem;
     font-weight: bold;
     color: #00ff88;
     text-shadow: 0 0 5px rgba(0, 255, 136, 0.2);
-    margin-top: auto; /* Dopychanie do dołu przed guzikiem */
+    margin-top: auto;
 }
-
-/* Nagłówki sekcji */
 .card-header {
     border-bottom: 1px solid #444;
 }
-
-/* =========================================
-   NAPRAWA PANELU PODSUMOWANIA (PRAWA STRONA)
-   ========================================= */
-
 .summary-card {
     background-color: #1e1e1e !important;
     border: 1px solid #333 !important;
     color: #fff !important;
     border-radius: 8px;
-    /* Sticky - przyklejanie */
     position: sticky;
     top: 20px;
     z-index: 100;
 }
-
-/* Lista w podsumowaniu */
 .summary-item {
     padding: 10px 0;
     border-bottom: 1px solid #333;
@@ -86,58 +60,42 @@ body {
     justify-content: space-between;
     align-items: flex-start;    
 }
-
 .summary-label {
-    flex: 0 0 35%;  /* Lewa kolumna sztywno 35% */
+    flex: 0 0 35%; 
     color: #888;
     font-size: 0.85rem;
     text-transform: uppercase;
     padding-right: 10px;
 }
-
 .summary-value {
-    flex: 1;        /* Prawa kolumna zajmuje resztę */
+    flex: 1;       
     text-align: right;
     font-weight: 600;
     color: #fff;
     font-size: 0.9rem;
-    
-    /* TO NAPRAWIA UCIĘTE NAZWY - tekst zawija się do nowej linii */
     white-space: normal !important; 
     word-wrap: break-word !important;
     overflow-wrap: break-word !important;
     line-height: 1.2;
 }
-
-/* =========================================
-   NAPRAWA PASKA WYDAJNOŚCI (TEXT 0%)
-   ========================================= */
-
 .progress {
     background-color: #000 !important;
     height: 24px;
     border-radius: 12px;
     margin-top: 5px;
-    overflow: hidden; /* Ważne dla border-radius */
+    overflow: hidden;
 }
-
 .progress-bar {
     color: #fff !important;      
     font-weight: bold;
-    text-shadow: 1px 1px 2px #000; /* Cień pod tekstem dla czytelności */
+    text-shadow: 1px 1px 2px #000;
     font-size: 0.85rem;
     line-height: 24px;
-    
-    /* TO NAPRAWIA UCIĘTY TEKST 0% */
-    min-width: 3.5em; /* Pasek zawsze ma min. szerokość, żeby zmieścić napis */
+    min-width: 3.5em;
     display: flex;
     align-items: center;
     justify-content: center;
 }
-
-/* =========================================
-   POPRAWKI FORMULARZY (BOOTSTRAP DARK)
-   ========================================= */
 .form-control, .form-select {
     background-color: #2b2b2b !important;
     border-color: #444 !important;
