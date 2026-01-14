@@ -499,41 +499,96 @@ function selectCooler(id, name, price) {
 function updatePerformanceBar() {
     const cpuScore = techSpecs.cpuScore || 0;
     const gpuScore = techSpecs.gpuScore || 0;
+    
+    // Pobierz elementy DOM
     const bar = document.getElementById("performance-bar");
     const text = document.getElementById("performance-text");
+    const resSelect = document.getElementById("resolution-select");
+    
+    // Pobierz rozdzielczość
+    const resolution = parseInt(resSelect ? resSelect.value : 1440);
+
+    // Reset paska, jeśli brak danych
     if (cpuScore === 0 && gpuScore === 0) {
-        if (bar) bar.style.width = "0%";
+        if (bar) { bar.style.width = "0%"; bar.className = "progress-bar"; }
         if (text) text.innerText = "---";
         return;
     }
-    const REF_CPU_MAX = 5092; const REF_GPU_MAX = 40744;
+
+    // --- ALGORYTM OCENY ---
+    // Stałe referencyjne (Topowe podzespoły = 100%)
+    const REF_CPU_MAX = 5092; 
+    const REF_GPU_MAX = 40744;
+
     let cpuPower = Math.min(cpuScore / REF_CPU_MAX, 1);
     let gpuPower = Math.min(gpuScore / REF_GPU_MAX, 1);
-    const resSelect = document.getElementById("resolution-select");
-    const resolution = parseInt(resSelect ? resSelect.value : 1440);
+    
+    console.log(`Moc CPU: ${(cpuPower*100).toFixed(1)}%, Moc GPU: ${(gpuPower*100).toFixed(1)}%`);
+
     let bottleneck = 0;
-    let limitingFactor = "";
-    if (resolution === 1080 && gpuPower > cpuPower * 1.15) { bottleneck = (gpuPower - cpuPower) * 100; limitingFactor = "CPU"; }
-    else if (resolution === 1440 && gpuPower > cpuPower * 1.3) { bottleneck = (gpuPower - cpuPower * 1.2) * 100; limitingFactor = "CPU"; }
-    else if (resolution === 2160 && gpuPower > cpuPower * 2.0) { bottleneck = (gpuPower - cpuPower * 1.8) * 100; limitingFactor = "CPU"; }
-    if (cpuPower > gpuPower * 1.5 && resolution >= 1440) {
-        bottleneck = (cpuPower - gpuPower) * 50;
-        limitingFactor = "GPU";
+    let limitingFactor = "NONE"; // NONE, CPU, GPU
+
+    // PRZYPADEK 1: Karta Graficzna jest ZA MOCNA (Procesor dławi)
+    // To zdarza się głównie w niższych rozdzielczościach (1080p)
+    if (gpuPower > cpuPower) {
+        let threshold = 1.1; // Domyślny próg tolerancji
+        
+        // Im wyższa rozdzielczość, tym mniej procesor przeszkadza karcie
+        if (resolution === 1080) threshold = 1.1;
+        if (resolution === 1440) threshold = 1.3;
+        if (resolution === 2160) threshold = 1.6; // W 4K procesor ma małe znaczenie
+
+        if (gpuPower > cpuPower * threshold) {
+            bottleneck = (gpuPower - (cpuPower * threshold)) * 100;
+            limitingFactor = "CPU";
+        }
     }
+
+    // PRZYPADEK 2: Karta Graficzna jest ZA SŁABA (GPU Bottleneck)
+    // To zdarza się w wysokich rozdzielczościach
+    else if (cpuPower > gpuPower) {
+        let threshold = 1.1;
+
+        // Im wyższa rozdzielczość, tym bardziej potrzebujemy GPU
+        if (resolution === 1080) threshold = 1.4; // W 1080p słaba karta aż tak nie boli
+        if (resolution === 1440) threshold = 1.2;
+        if (resolution === 2160) threshold = 1.05; // W 4K karta musi być mocna!
+
+        if (cpuPower > gpuPower * threshold) {
+            bottleneck = (cpuPower - (gpuPower * threshold)) * 80; // Mnożnik skalujący
+            limitingFactor = "GPU";
+        }
+    }
+
+    // Ograniczenie bottlenecku do max 95%
     bottleneck = Math.max(0, Math.min(95, bottleneck));
-    let finalScore = Math.max(5, (gpuPower * 100) - bottleneck);
+    
+    // Wynik końcowy to po prostu moc zestawu (głównie GPU) minus kara za bottleneck
+    // Dodajemy premię za "zbalansowanie"
+    let baseScore = (gpuPower * 0.7 + cpuPower * 0.3) * 100;
+    let finalScore = Math.max(5, baseScore - bottleneck);
+
+    console.log(`Resolution: ${resolution}, Bottleneck: ${bottleneck.toFixed(1)}% (${limitingFactor}), Score: ${finalScore.toFixed(1)}`);
+
+    // --- RENDEROWANIE ---
     if(bar) {
         bar.style.width = finalScore + "%";
         bar.innerText = Math.round(finalScore) + "%";
+        
         bar.className = "progress-bar progress-bar-striped progress-bar-animated";
         if (finalScore > 80) bar.classList.add("bg-success");
         else if (finalScore > 50) bar.classList.add("bg-warning");
         else bar.classList.add("bg-danger");
     }
+
     if(text) {
-        if (limitingFactor === "CPU") text.innerHTML = `<span class="text-danger">Bottleneck CPU (${Math.round(bottleneck)}%)</span>`;
-        else if (limitingFactor === "GPU") text.innerHTML = `<span class="text-warning">CPU za mocne</span>`;
-        else text.innerHTML = `<span class="text-success">Idealny Balans</span>`;
+        if (limitingFactor === "CPU") {
+            text.innerHTML = `<span class="text-danger fw-bold">Bottleneck CPU (${Math.round(bottleneck)}%)</span> <br><small>Procesor hamuje kartę!</small>`;
+        } else if (limitingFactor === "GPU") {
+            text.innerHTML = `<span class="text-warning fw-bold">Słabe GPU (${Math.round(bottleneck)}%)</span> <br><small>Karta nie nadąża w tej rozdzielczości.</small>`;
+        } else {
+            text.innerHTML = `<span class="text-success fw-bold">Idealny Balans</span> <br><small>Zestaw dobrze dobrany.</small>`;
+        }
     }
 }
 async function generatePDF() {
@@ -580,8 +635,25 @@ async function generatePDF() {
         }, 2000);
     }
 }
+// --- START APLIKACJI ---
 document.addEventListener('DOMContentLoaded', () => {
+    // 1. Załaduj pierwszą sekcję (CPU)
     loadCPUs();
+    
+    // 2. Inicjalizacja dymków (Bootstrap Tooltips)
     const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
     [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+
+    // 3. OBSŁUGA ZMIANY ROZDZIELCZOŚCI (Event Listener)
+    // To jest podejście obiektowe: oddzielamy HTML od logiki zdarzeń.
+    const resSelect = document.getElementById("resolution-select");
+    
+    if (resSelect) {
+        resSelect.addEventListener("change", () => {
+            console.log("Zmiana rozdzielczości -> Przeliczam..."); // Debug w konsoli
+            updatePerformanceBar();
+        });
+    } else {
+        console.error("Nie znaleziono elementu #resolution-select!");
+    }
 });
